@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lopushokk.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="using:Lopushokk.Converters"
+        xmlns:models="using:Lopushokk.Models"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="Lopushokk.MainWindow"
+        Title="Лопушок - Список продукции"
+        FontFamily="Gabriola"
+        Icon="C:\Users\Наиль\source\repos\Lopushokk\Assets\Лопушок.ico"
+        x:DataType="vm:ProductListViewModel"
+        x:CompileBindings="False">
+
+    <Window.Resources>
+        <conv:PageNotFirstConverter x:Key="PageNotFirstConverter"/>
+        <conv:ProductBackgroundConverter x:Key="ProductBackgroundConverter"/>
+        <conv:IntToVisibleConverter x:Key="IntToVisibleConverter"/>
+    </Window.Resources>
+
+    <Design.DataContext>
+        <vm:ProductListViewModel/>
+    </Design.DataContext>
+
+	<Grid RowDefinitions="Auto, Auto, *, Auto" Margin="10">
+		<StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+			<Image Source="C:\Users\Наиль\source\repos\Lopushokk\Assets\logo.png" Height="50" Width="50" Margin="0,0,10,0"/>
+			<TextBlock Text="Лопушок" FontSize="24" VerticalAlignment="Center"/>
+		</StackPanel>
+
+		<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+			<TextBox Text="{Binding SearchText}" Watermark="Введите для поиска" Width="250"/>
+			<ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="150"/>
+			<ComboBox ItemsSource="{Binding ProductTypes}" SelectedItem="{Binding SelectedType}" Width="150">
+				<ComboBox.ItemTemplate>
+					<DataTemplate x:DataType="models:ProductType">
+						<TextBlock Text="{Binding Title}"/>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+		</StackPanel>
+
+		<ListBox Grid.Row="2" x:Name="ProductListBox" ItemsSource="{Binding Products}" SelectionMode="Multiple" SelectedItem="{Binding SelectedProduct}" Background="#FFFFFF">
+			<ListBox.ItemTemplate>
+				<DataTemplate x:DataType="models:Product">
+					<Border BorderBrush="#CEFFF9" BorderThickness="1" Margin="5" Padding="5" Background="{Binding HasSalesLastMonth, Converter={StaticResource ProductBackgroundConverter}}">
+						<Grid ColumnDefinitions="Auto, *, Auto">
+							<Image Grid.Column="0" Source="C:\Users\Наиль\source\repos\Lopushokk\Assets\logo.png" Width="80" Height="80" Margin="0,0,10,0"/>
+							<StackPanel Grid.Column="1">
+								<TextBlock Text="{Binding ProductType.Title}" FontSize="12"/>
+								<TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold"/>
+								<TextBlock Text="{Binding ArticleNumber}" FontSize="12"/>
+								<TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" FontSize="14"/>
+							</StackPanel>
+							<TextBlock Grid.Column="2" Text="{Binding CalculatedCost, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" FontSize="16"/>
+						</Grid>
+					</Border>
+				</DataTemplate>
+			</ListBox.ItemTemplate>
+		</ListBox>
+
+		<StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
+            <Button Content="Изменить стоимость на ..." Click="ChangeCost_Click" IsVisible="{Binding SelectedProducts.Count, Converter={StaticResource IntToVisibleConverter}}" Background="#00CC76" Foreground="White"/>
+			<Button Content="Назад" Command="{Binding PrevPage}" IsEnabled="{Binding CurrentPage, Converter={StaticResource PageNotFirstConverter}}"/>
+			<TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center"/>
+			<Button Content="Вперед" Command="{Binding NextPage}"/>
+            <Button Content="Добавить" Command="{Binding OpenEdit}" Background="#00CC76" Foreground="White" Width="100" HorizontalContentAlignment="Center"/>
+		</StackPanel>
+	</Grid>
+</Window>

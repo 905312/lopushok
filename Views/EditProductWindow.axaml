@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lopushokk.ViewModels"
+        xmlns:models="using:Lopushokk.Models"
+        xmlns:conv="using:Lopushokk.Converters"
+        x:Class="Lopushokk.Views.EditProductWindow"
+        Title="Лопушок - Редактирование продукции"
+        FontFamily="Gabriola"
+        Width="600" Height="700"
+        WindowStartupLocation="CenterOwner"
+        x:DataType="vm:EditProductViewModel"
+        x:CompileBindings="False">
+
+    <Window.Resources>
+        <conv:IntToVisibleConverter x:Key="IntToVisibleConverter"/>
+    </Window.Resources>
+
+	<Grid RowDefinitions="Auto, *, Auto" Margin="20">
+		<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,20">
+			<Image Source="C:\Users\Наиль\source\repos\Lopushokk\Assets\logo.png" Height="40" Width="40"/>
+			<TextBlock Text="Редактирование продукции" FontSize="20" VerticalAlignment="Center"/>
+		</StackPanel>
+
+		<ScrollViewer Grid.Row="1">
+			<StackPanel Spacing="10">
+				<TextBox Text="{Binding Product.ArticleNumber}" Watermark="Артикул"/>
+				<TextBox Text="{Binding Product.Title}" Watermark="Наименование"/>
+				<ComboBox ItemsSource="{Binding ProductTypes}" SelectedItem="{Binding SelectedType}" HorizontalAlignment="Stretch">
+					<ComboBox.ItemTemplate>
+						<DataTemplate x:DataType="models:ProductType">
+							<TextBlock Text="{Binding Title}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<TextBox Text="{Binding Product.Description}" Watermark="Описание" AcceptsReturn="True" Height="100"/>
+				<TextBox Text="{Binding Product.ProductionPersonCount}" Watermark="Количество человек"/>
+				<TextBox Text="{Binding Product.ProductionWorkshopNumber}" Watermark="Номер цеха"/>
+				<TextBox Text="{Binding Product.MinCostForAgent}" Watermark="Мин. стоимость для агента"/>
+
+				<TextBlock Text="Материалы" FontWeight="Bold" Margin="0,10,0,5"/>
+				<TextBox Text="{Binding MaterialSearch}" Watermark="Поиск материалов..."/>
+				<ListBox ItemsSource="{Binding AvailableMaterials}" Height="100">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="models:Material">
+							<Button Content="{Binding Title}" Command="{Binding $parent[Window].DataContext.AddMaterial}" CommandParameter="{Binding}" HorizontalAlignment="Stretch"/>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+
+				<ListBox ItemsSource="{Binding SelectedMaterials}">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="models:ProductMaterial">
+							<Grid ColumnDefinitions="*, Auto, Auto">
+								<TextBlock Text="{Binding Material.Title}" VerticalAlignment="Center"/>
+								<TextBox Grid.Column="1" Text="{Binding Count}" Width="50" Margin="5,0"/>
+								<Button Grid.Column="2" Content="Удалить" Command="{Binding $parent[Window].DataContext.RemoveMaterial}" CommandParameter="{Binding}"/>
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</StackPanel>
+		</ScrollViewer>
+
+		<StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,20,0,0">
+			<Button Content="Удалить" Command="{Binding Delete}" Background="Red" Foreground="White" IsVisible="{Binding Product.Id, Converter={StaticResource IntToVisibleConverter}}"/>
+			<Button Content="Сохранить" Command="{Binding Save}" Background="#00CC76" Foreground="White"/>
+			<Button Content="Отмена" Click="Cancel_Click"/>
+		</StackPanel>
+	</Grid>
+</Window>
